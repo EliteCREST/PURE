@@ -1,0 +1,3340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PURE Personnel Overview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B2A4A;
+  --blue: #1F5FAD;
+  --blue-light: #E8F0FE;
+  --blue-mid: #3B7DD8;
+  --slate: #475569;
+  --gray-100: #F8FAFC;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --white: #FFFFFF;
+  --green: #16A34A;
+  --green-bg: #F0FDF4;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+/* Dark mode overrides */
+body.dark {
+  --navy: #E2E8F0;
+  --blue: #60A5FA;
+  --blue-light: #1E293B;
+  --blue-mid: #93C5FD;
+  --slate: #94A3B8;
+  --gray-100: #0F172A;
+  --gray-200: #1E293B;
+  --gray-300: #334155;
+  --gray-400: #64748B;
+  --white: #1E293B;
+  --green: #4ADE80;
+  --green-bg: #14532D;
+  --red: #F87171;
+  --red-bg: #7F1D1D;
+  --amber: #FBBF24;
+  --amber-bg: #78350F;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--gray-100);
+  color: var(--navy);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: linear-gradient(135deg, rgba(27,42,74,0.92) 0%, rgba(36,59,99,0.92) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.15);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.app-header h1 {
+  font-family: 'Fraunces', serif;
+  color: var(--white);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.app-header h1 span {
+  color: var(--blue-mid);
+  font-weight: 600;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sync-status {
+  font-size: 12px;
+  color: var(--gray-300);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sync-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+}
+.sync-dot.disconnected { background: var(--red); }
+.sync-dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.btn-setup {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white);
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-setup:hover { background: rgba(255,255,255,0.2); }
+
+/* ── TABS ── */
+.tab-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+}
+.tab-bar::-webkit-scrollbar { height: 0; }
+.tab-btn {
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--slate);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  position: relative;
+}
+.tab-btn:hover { color: var(--navy); background: var(--gray-100); }
+.tab-btn.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  font-weight: 600;
+}
+.tab-btn .badge {
+  background: var(--blue);
+  color: var(--white);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+/* ── MAIN CONTENT ── */
+.main { padding: 24px; max-width: 1600px; margin: 0 auto; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── TOOLBAR ── */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.search-box {
+  position: relative;
+}
+.search-box input {
+  padding: 8px 12px 8px 34px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 13px;
+  width: 240px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+.search-box input:focus { outline: none; border-color: var(--blue); }
+.search-box svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+}
+.tab-note {
+  font-size: 12px;
+  color: var(--slate);
+  background: var(--blue-light);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  max-width: 460px;
+  line-height: 1.4;
+}
+.btn-add {
+  background: var(--blue);
+  color: var(--white);
+  border: none;
+  padding: 9px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-add:hover { background: var(--navy); }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  overflow-x: hidden;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: auto;
+}
+thead th {
+  background: var(--gray-100);
+  padding: 8px 8px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--slate);
+  border-bottom: 2px solid var(--gray-200);
+  white-space: normal;
+  position: sticky;
+  top: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+thead th:hover { color: var(--navy); }
+thead th .sort-arrow {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 9px;
+  opacity: 0.3;
+  transition: opacity 0.15s;
+}
+thead th.sorted .sort-arrow { opacity: 1; color: var(--blue); }
+thead th:last-child { cursor: default; }
+tbody td {
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--gray-200);
+  color: var(--navy);
+  vertical-align: middle;
+  word-break: break-word;
+}
+tbody tr:hover { background: var(--blue-light); }
+tbody tr:last-child td { border-bottom: none; }
+.empty-row td {
+  text-align: center;
+  padding: 40px 14px;
+  color: var(--gray-400);
+  font-style: italic;
+}
+
+/* ── PILLS / BADGES ── */
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pill-yes { background: var(--green-bg); color: var(--green); }
+.pill-no { background: var(--red-bg); color: var(--red); }
+.pill-pending { background: #F1F5F9; color: #64748B; }
+.pill-limited { background: var(--amber-bg); color: var(--amber); }
+.pill-cleared { background: var(--green-bg); color: var(--green); }
+.pill-failed { background: var(--red-bg); color: var(--red); }
+.pill-passed { background: var(--green-bg); color: var(--green); }
+.pill-w2 { background: #EDE9FE; color: #7C3AED; }
+.pill-1099 { background: #FFF7ED; color: #C2410C; }
+.pill-onsite { background: var(--blue-light); color: var(--blue); }
+.pill-offsite { background: #F0FDF4; color: #15803D; }
+
+/* ── ACTION BUTTONS ── */
+.row-actions {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.btn-icon {
+  background: none;
+  border: 1px solid var(--gray-200);
+  border-radius: 5px;
+  padding: 3px 6px;
+  cursor: pointer;
+  color: var(--slate);
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+.btn-icon:hover { background: var(--gray-100); border-color: var(--gray-300); }
+.btn-icon.danger:hover { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.btn-icon.move { font-size: 11px; padding: 4px 8px; font-weight: 600; font-family: inherit; }
+.btn-icon.move-green { color: var(--green); border-color: var(--green); }
+.btn-icon.move-green:hover { background: var(--green-bg); }
+.btn-icon.move-amber { color: var(--amber); border-color: var(--amber); }
+.btn-icon.move-amber:hover { background: var(--amber-bg); }
+.btn-icon.move-red { color: var(--red); border-color: var(--red); }
+.btn-icon.move-red:hover { background: var(--red-bg); }
+
+/* ── MOVE MODAL ── */
+.move-modal .modal { max-width: 420px; }
+.move-modal .move-options { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.move-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--white);
+}
+.move-option:hover { border-color: var(--blue); background: var(--blue-light); }
+.move-option.selected { border-color: var(--blue); background: var(--blue-light); }
+.move-option .move-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.move-option .move-icon.onsite-icon { background: var(--blue-light); color: var(--blue); }
+.move-option .move-icon.offsite-icon { background: #F0FDF4; color: #15803D; }
+.move-option .move-icon.ineligible-icon { background: var(--red-bg); color: var(--red); }
+.move-option .move-label { font-size: 14px; font-weight: 600; color: var(--navy); }
+.move-option .move-desc { font-size: 11px; color: var(--slate); margin-top: 2px; }
+.move-person-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  padding: 8px 0 4px;
+}
+.move-person-detail {
+  font-size: 12px;
+  color: var(--slate);
+  margin-bottom: 4px;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px;
+  overflow-y: auto;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 640px;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.2s ease-out;
+}
+@keyframes modalIn { from { opacity:0; transform: translateY(-12px); } to { opacity:1; transform: translateY(0); } }
+.modal-header {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.btn-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--gray-400);
+  padding: 4px;
+}
+.modal-body {
+  padding: 16px 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+.modal-body .form-group.full-width {
+  grid-column: 1 / -1;
+}
+.form-group { display: flex; flex-direction: column; gap: 3px; }
+.form-group label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.form-group input,
+.form-group select {
+  padding: 7px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--navy);
+  transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31,95,173,0.1);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--gray-200);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.btn-cancel {
+  padding: 9px 18px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--slate);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-save {
+  padding: 9px 22px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--blue);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: var(--navy); }
+
+/* ── TOGGLE BUTTON GROUPS ── */
+.btn-group {
+  display: flex;
+  gap: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--gray-300);
+}
+.btn-group .btn-toggle {
+  flex: 1;
+  padding: 6px 8px;
+  border: none;
+  background: var(--white);
+  color: var(--slate);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s;
+  border-right: 1px solid var(--gray-200);
+  white-space: nowrap;
+}
+.btn-group .btn-toggle:last-child { border-right: none; }
+.btn-group .btn-toggle:hover { background: var(--gray-100); }
+.btn-group .btn-toggle.selected {
+  background: var(--blue);
+  color: var(--white);
+}
+
+/* ── SETUP MODAL ── */
+.setup-modal .modal { max-width: 480px; }
+.setup-modal .modal-body p {
+  font-size: 13px;
+  color: var(--slate);
+  line-height: 1.5;
+}
+.setup-modal .modal-body code {
+  background: var(--gray-100);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+.setup-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.step-num {
+  background: var(--blue);
+  color: var(--white);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-text { font-size: 13px; line-height: 1.5; color: var(--slate); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--navy);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  animation: toastIn 0.3s ease-out;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast.error { background: var(--red); }
+.toast.success { background: var(--green); }
+@keyframes toastIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+/* ── REPORTS ── */
+.report-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.report-section {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 18px 20px;
+}
+.report-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.report-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.report-section-header .report-section-label { margin-bottom: 0; }
+.report-count {
+  background: var(--blue);
+  color: var(--white);
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Source cards */
+.report-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 8px;
+}
+.source-card {
+  padding: 10px 14px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.source-card:hover { border-color: var(--blue); background: var(--blue-light); }
+.source-card.active { border-color: var(--blue); background: var(--blue-light); }
+.source-card .source-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.source-card .source-count {
+  font-size: 11px;
+  color: var(--slate);
+  margin-top: 2px;
+}
+.source-card-all {
+  border-style: dashed;
+}
+
+/* Filters */
+.report-search-bar {
+  position: relative;
+  margin-bottom: 12px;
+}
+.report-search-bar input {
+  width: 100%;
+  padding: 9px 12px 9px 34px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--navy);
+  transition: border-color 0.2s;
+}
+.report-search-bar input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31,95,173,0.1);
+}
+.report-search-bar svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+}
+.report-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+.report-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.report-filter-group label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.report-filter-group select {
+  padding: 7px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--navy);
+  background: var(--white);
+  cursor: pointer;
+}
+.report-filter-group select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31,95,173,0.1);
+}
+.report-filter-group input[type="text"] {
+  padding: 7px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--navy);
+}
+.report-filter-group input[type="text"]:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31,95,173,0.1);
+}
+.btn-filter-clear {
+  background: none;
+  border: 1px solid var(--gray-300);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--slate);
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-filter-clear:hover { background: var(--gray-100); }
+.report-filter-actions { display: flex; gap: 8px; }
+
+/* Result actions */
+.report-result-actions { display: flex; gap: 8px; }
+.btn-export {
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-export:hover { background: var(--blue); }
+
+/* Report table row highlight for source column */
+.report-table-source {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--slate);
+}
+
+/* Print styles */
+@media print {
+  .app-header, .tab-bar, .report-section:first-child, .report-section:nth-child(2),
+  .report-result-actions, .btn-export { display: none !important; }
+  .report-section { box-shadow: none; border: 1px solid #ccc; }
+  .tab-panel { display: none !important; }
+  #panel-reports { display: block !important; }
+  #reportResultSection { display: block !important; }
+  .main { max-width: 100%; padding: 0; }
+}
+
+/* ── DARK MODE HEADER ── */
+body.dark .app-header {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  border-bottom: 1px solid #334155;
+}
+body.dark .btn-toggle.selected { background: #2563EB; }
+body.dark .modal { border: 1px solid #334155; }
+body.dark .source-card { background: #0F172A; }
+body.dark .move-option { background: #0F172A; }
+
+/* ── DARK MODE TOGGLE ── */
+.dark-toggle {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white);
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1;
+}
+.dark-toggle:hover { background: rgba(255,255,255,0.2); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.tab-panel.active { animation: fadeIn 0.25s ease-out; }
+tbody tr { animation: fadeInUp 0.2s ease-out both; }
+tbody tr:nth-child(1) { animation-delay: 0.02s; }
+tbody tr:nth-child(2) { animation-delay: 0.04s; }
+tbody tr:nth-child(3) { animation-delay: 0.06s; }
+tbody tr:nth-child(4) { animation-delay: 0.08s; }
+tbody tr:nth-child(5) { animation-delay: 0.10s; }
+tbody tr:nth-child(6) { animation-delay: 0.12s; }
+tbody tr:nth-child(7) { animation-delay: 0.14s; }
+tbody tr:nth-child(8) { animation-delay: 0.16s; }
+tbody tr:nth-child(9) { animation-delay: 0.18s; }
+tbody tr:nth-child(10) { animation-delay: 0.20s; }
+.pill { animation: fadeIn 0.3s ease-out; }
+.table-wrap, .report-section, .dash-card, .pipeline { 
+  transition: background 0.3s, box-shadow 0.3s, border-color 0.3s; 
+}
+
+/* ── DASHBOARD ── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.dash-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+.dash-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+}
+.dash-card.card-blue::before { background: #1F5FAD; }
+.dash-card.card-green::before { background: #16A34A; }
+.dash-card.card-amber::before { background: #D97706; }
+.dash-card.card-red::before { background: #DC2626; }
+.dash-card .card-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--slate);
+  margin-bottom: 6px;
+}
+.dash-card .card-value {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1;
+}
+.dash-card .card-sub {
+  font-size: 11px;
+  color: var(--slate);
+  margin-top: 6px;
+}
+.dash-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.dash-panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-md);
+}
+.dash-panel h4 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--slate);
+  margin-bottom: 14px;
+}
+.dash-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dash-bar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dash-bar-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--navy);
+  width: 100px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.dash-bar-track {
+  flex: 1;
+  height: 22px;
+  background: var(--gray-200);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.dash-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  min-width: 24px;
+}
+.dash-bar-fill.fill-blue { background: linear-gradient(90deg, #1F5FAD, #3B7DD8); }
+.dash-bar-fill.fill-green { background: linear-gradient(90deg, #16A34A, #22C55E); }
+.dash-bar-fill.fill-amber { background: linear-gradient(90deg, #D97706, #F59E0B); }
+.dash-bar-fill.fill-red { background: linear-gradient(90deg, #DC2626, #EF4444); }
+.dash-bar-fill.fill-purple { background: linear-gradient(90deg, #7C3AED, #A78BFA); }
+.dash-donut-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.dash-donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--navy);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── WORKFLOW PIPELINE ── */
+.pipeline {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+.pipe-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 20px;
+  position: relative;
+}
+.pipe-count {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.pipe-count.c-amber { color: var(--amber); }
+.pipe-count.c-pending { color: #94A3B8; }
+.pipe-count.c-green { color: var(--green); }
+.pipe-count.c-red { color: var(--red); }
+.pipe-count.c-blue { color: #1F5FAD; }
+.pipe-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--slate);
+}
+.pipe-arrow {
+  font-size: 20px;
+  color: var(--gray-300);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+.pipe-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── KBD HINTS ── */
+.kbd-hint {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.6);
+  margin-left: 4px;
+  vertical-align: middle;
+  font-family: monospace;
+}
+.tab-btn .kbd-hint {
+  background: var(--gray-200);
+  border-color: var(--gray-300);
+  color: var(--gray-400);
+}
+
+/* ── ALERTS ── */
+.dash-alerts { margin-bottom: 20px; }
+.alert-panel { border-left: 4px solid var(--amber); }
+.alert-panel h4 { color: var(--amber); }
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 6px;
+  animation: fadeInUp 0.3s ease-out both;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.alert-item:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md);
+}
+.alert-item.alert-30 { background: #FFFBEB; border: 1px solid #FDE68A; }
+.alert-item.alert-60 { background: #FFF7ED; border: 1px solid #FDBA74; }
+.alert-item.alert-90 { background: #FEF2F2; border: 1px solid #FECACA; }
+body.dark .alert-item.alert-30 { background: #78350F; border-color: #92400E; }
+body.dark .alert-item.alert-60 { background: #7C2D12; border-color: #9A3412; }
+body.dark .alert-item.alert-90 { background: #7F1D1D; border-color: #991B1B; }
+.alert-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.alert-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.alert-30 .alert-icon { background: #FDE68A; color: #92400E; }
+.alert-60 .alert-icon { background: #FDBA74; color: #9A3412; }
+.alert-90 .alert-icon { background: #FECACA; color: #991B1B; }
+body.dark .alert-30 .alert-icon { background: #92400E; color: #FDE68A; }
+body.dark .alert-60 .alert-icon { background: #9A3412; color: #FDBA74; }
+body.dark .alert-90 .alert-icon { background: #991B1B; color: #FECACA; }
+.alert-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.alert-detail {
+  font-size: 11px;
+  color: var(--slate);
+  margin-top: 1px;
+}
+.alert-badge {
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.alert-30 .alert-badge { background: #FDE68A; color: #92400E; }
+.alert-60 .alert-badge { background: #FDBA74; color: #9A3412; }
+.alert-90 .alert-badge { background: #FECACA; color: #991B1B; }
+body.dark .alert-30 .alert-badge { background: #92400E; color: #FDE68A; }
+body.dark .alert-60 .alert-badge { background: #9A3412; color: #FDBA74; }
+body.dark .alert-90 .alert-badge { background: #991B1B; color: #FECACA; }
+.alert-empty {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+/* ── SKELETON SHIMMER ── */
+.skeleton-row td {
+  position: relative;
+  overflow: hidden;
+  height: 20px;
+}
+.skeleton-row td::after {
+  content: '';
+  position: absolute;
+  inset: 4px 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── ROW HIGHLIGHT PULSE ── */
+@keyframes rowPulse {
+  0% { background: rgba(31,95,173,0.25); }
+  100% { background: transparent; }
+}
+tr.row-pulse {
+  animation: rowPulse 1.5s ease-out;
+}
+
+/* ── CONFETTI ── */
+.confetti-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: confettiFall 2.5s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg) scale(0.3); opacity: 0; }
+}
+
+/* ── COMMAND PALETTE ── */
+.cmd-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.6);
+  backdrop-filter: blur(6px);
+  z-index: 300;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 100px 16px;
+}
+.cmd-overlay.open { display: flex; }
+.cmd-box {
+  background: var(--white);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  overflow: hidden;
+  animation: modalIn 0.2s ease-out;
+}
+.cmd-input-wrap {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--gray-200);
+  gap: 10px;
+}
+.cmd-input-wrap svg { color: var(--gray-400); flex-shrink: 0; }
+.cmd-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--navy);
+  background: transparent;
+}
+.cmd-input::placeholder { color: var(--gray-400); }
+.cmd-hint {
+  font-size: 10px;
+  color: var(--gray-400);
+  padding: 0 18px;
+  padding-top: 6px;
+}
+.cmd-results {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+.cmd-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.cmd-result:hover, .cmd-result.selected { background: var(--blue-light); }
+.cmd-result-left {
+  display: flex;
+  flex-direction: column;
+}
+.cmd-result-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.cmd-result-detail {
+  font-size: 11px;
+  color: var(--slate);
+}
+.cmd-result-tab {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--gray-400);
+  flex-shrink: 0;
+}
+.cmd-empty {
+  padding: 20px 18px;
+  text-align: center;
+  color: var(--gray-400);
+  font-size: 13px;
+}
+
+/* ── GREETING BANNER ── */
+.greeting-banner {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.greeting-left {}
+.greeting-text {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.greeting-sub {
+  font-size: 12px;
+  color: var(--slate);
+  margin-top: 3px;
+}
+.greeting-right {
+  font-size: 11px;
+  color: var(--slate);
+  text-align: right;
+}
+.greeting-kbd {
+  display: inline-block;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-300);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--slate);
+  font-family: monospace;
+  margin-left: 2px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .main { padding: 16px; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .search-box input { width: 100%; }
+  .form-row { grid-template-columns: 1fr; }
+  .tab-btn { padding: 12px 14px; font-size: 12px; }
+  .dash-grid { grid-template-columns: 1fr 1fr; }
+  .dash-row { grid-template-columns: 1fr; }
+  .pipeline { flex-direction: column; gap: 8px; }
+  .pipe-arrow { transform: rotate(90deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <h1>PURE <span>Personnel Overview</span></h1>
+  <div class="header-right">
+    <div class="sync-status">
+      <span class="sync-dot disconnected" id="syncDot"></span>
+      <span id="syncText">Not connected</span>
+    </div>
+    <button class="btn-setup" onclick="openSetup()">⚙ Connect Sheet</button>
+    <button class="dark-toggle" onclick="toggleDark()" title="Toggle dark mode (D)">◐</button>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="dashboard">◉ Dashboard</button>
+  <button class="tab-btn" data-tab="requested">Requested Staff <span class="badge" id="badge-requested">0</span></button>
+  <button class="tab-btn" data-tab="onsite">Onsite Personnel <span class="badge" id="badge-onsite">0</span></button>
+  <button class="tab-btn" data-tab="offsite">Off Site Personnel <span class="badge" id="badge-offsite">0</span></button>
+  <button class="tab-btn" data-tab="ineligible">Ineligible Staff <span class="badge" id="badge-ineligible">0</span></button>
+  <button class="tab-btn" data-tab="zones">Zones <span class="badge" id="badge-zones">0</span></button>
+  <button class="tab-btn" data-tab="choice">Choice Inspectors <span class="badge" id="badge-choice">0</span></button>
+  <button class="tab-btn" data-tab="teamone">Team ONE Inspectors <span class="badge" id="badge-teamone">0</span></button>
+  <button class="tab-btn" data-tab="reports" style="border-left:2px solid var(--gray-200);margin-left:4px;">⊞ Reports</button>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="tab-panel active" id="panel-dashboard">
+    <div class="greeting-banner" id="greetingBanner">
+      <div class="greeting-left">
+        <div class="greeting-text" id="greetingText">Good morning</div>
+        <div class="greeting-sub" id="greetingSub"></div>
+      </div>
+      <div class="greeting-right">
+        <button class="btn-export" onclick="exportDashboardPDF()" style="margin-bottom:6px;">↓ Export Dashboard PDF</button>
+        <div>Press <span class="greeting-kbd">/</span> to search everywhere</div>
+      </div>
+    </div>
+    <div class="dash-alerts" id="dashAlerts" style="display:none;">
+      <div class="dash-panel alert-panel">
+        <h4>⚠ Background Check Alerts</h4>
+        <div class="alert-list" id="alertList"></div>
+      </div>
+    </div>
+    <div class="dash-grid" id="dashCards">
+      <div class="dash-card card-blue">
+        <div class="card-label">Total Personnel</div>
+        <div class="card-value" id="dash-total">0</div>
+        <div class="card-sub" id="dash-total-sub">across all categories</div>
+      </div>
+      <div class="dash-card card-amber">
+        <div class="card-label">Pending Backgrounds</div>
+        <div class="card-value" id="dash-pending">0</div>
+        <div class="card-sub">awaiting clearance</div>
+      </div>
+      <div class="dash-card card-green">
+        <div class="card-label">Cleared &amp; Active</div>
+        <div class="card-value" id="dash-cleared">0</div>
+        <div class="card-sub">onsite + offsite</div>
+      </div>
+      <div class="dash-card card-red">
+        <div class="card-label">Ineligible</div>
+        <div class="card-value" id="dash-ineligible">0</div>
+        <div class="card-sub">failed background</div>
+      </div>
+    </div>
+    <div class="dash-row">
+      <div class="dash-panel">
+        <h4>Personnel by Category</h4>
+        <div class="dash-bar-group" id="dashBars"></div>
+      </div>
+      <div class="dash-panel">
+        <h4>Background Status Overview</h4>
+        <div class="dash-donut-row">
+          <canvas id="dashDonut" width="160" height="160"></canvas>
+          <div class="dash-donut-legend" id="dashLegend"></div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-row">
+      <div class="dash-panel">
+        <h4>Travel Availability</h4>
+        <div class="dash-bar-group" id="dashTravel"></div>
+      </div>
+      <div class="dash-panel">
+        <h4>Zones by Entity</h4>
+        <div class="dash-bar-group" id="dashZones"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="panel-onsite">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search personnel..." oninput="filterTable('onsite',this.value)">
+        </div>
+      </div>
+      <button class="btn-add" onclick="openModal('onsite')">+ Add Personnel</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-onsite"></thead>
+        <tbody id="tbody-onsite"><tr class="empty-row"><td colspan="9">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OFF SITE PERSONNEL -->
+  <div class="tab-panel" id="panel-offsite">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search personnel..." oninput="filterTable('offsite',this.value)">
+        </div>
+      </div>
+      <button class="btn-add" onclick="openModal('offsite')">+ Add Personnel</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-offsite"></thead>
+        <tbody id="tbody-offsite"><tr class="empty-row"><td colspan="6">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- INELIGIBLE STAFF -->
+  <div class="tab-panel" id="panel-ineligible">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search staff..." oninput="filterTable('ineligible',this.value)">
+        </div>
+      </div>
+      <button class="btn-add" onclick="openModal('ineligible')">+ Add Staff</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-ineligible"></thead>
+        <tbody id="tbody-ineligible"><tr class="empty-row"><td colspan="4">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ZONES -->
+  <div class="tab-panel" id="panel-zones">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search zones..." oninput="filterTable('zones',this.value)">
+        </div>
+      </div>
+      <button class="btn-add" onclick="openModal('zones')">+ Add Zone</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-zones"></thead>
+        <tbody id="tbody-zones"><tr class="empty-row"><td colspan="5">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REQUESTED STAFF -->
+  <div class="tab-panel" id="panel-requested">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search requests..." oninput="filterTable('requested',this.value)">
+        </div>
+        <div class="tab-note">Requested staff moves to Onsite or Offsite once background is cleared. If background fails, they are moved to Ineligible Staff.</div>
+      </div>
+      <button class="btn-add" onclick="openModal('requested')">+ Add Request</button>
+    </div>
+    <div class="pipeline" id="pipelineWidget">
+      <div class="pipe-node">
+        <div class="pipe-count c-pending" id="pipe-pending">0</div>
+        <div class="pipe-label">Pending</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-branch">
+        <div class="pipe-node">
+          <div class="pipe-count c-green" id="pipe-cleared">0</div>
+          <div class="pipe-label">Cleared</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="pipe-count c-blue" id="pipe-onsite">0</div>
+        <div class="pipe-label">Onsite</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div class="pipe-arrow">↗</div>
+        <div class="pipe-arrow">↘</div>
+      </div>
+      <div class="pipe-node">
+        <div class="pipe-count c-blue" id="pipe-offsite">0</div>
+        <div class="pipe-label">Offsite</div>
+      </div>
+      <div style="width:24px;"></div>
+      <div class="pipe-node">
+        <div class="pipe-count c-amber" id="pipe-limited">0</div>
+        <div class="pipe-label">Limited</div>
+      </div>
+      <div style="width:12px;"></div>
+      <div class="pipe-node">
+        <div class="pipe-count c-red" id="pipe-failed">0</div>
+        <div class="pipe-label">Ineligible</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-requested"></thead>
+        <tbody id="tbody-requested"><tr class="empty-row"><td colspan="12">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHOICE INSPECTORS -->
+  <div class="tab-panel" id="panel-choice">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search inspectors..." oninput="filterTable('choice',this.value)">
+        </div>
+        <div class="tab-note">Separate 3rd party staff — tracked independently.</div>
+      </div>
+      <button class="btn-add" onclick="openModal('choice')">+ Add Inspector</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-choice"></thead>
+        <tbody id="tbody-choice"><tr class="empty-row"><td colspan="8">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TEAM ONE INSPECTORS -->
+  <div class="tab-panel" id="panel-teamone">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search inspectors..." oninput="filterTable('teamone',this.value)">
+        </div>
+        <div class="tab-note">Separate 3rd party staff — tracked independently.</div>
+      </div>
+      <button class="btn-add" onclick="openModal('teamone')">+ Add Inspector</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="thead-teamone"></thead>
+        <tbody id="tbody-teamone"><tr class="empty-row"><td colspan="8">No records yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="tab-panel" id="panel-reports">
+    <div class="report-builder">
+      <!-- Step 1: Source -->
+      <div class="report-section">
+        <div class="report-section-label">1. Data Source</div>
+        <div class="report-source-grid" id="reportSourceGrid"></div>
+      </div>
+
+      <!-- Step 2: Filters -->
+      <div class="report-section" id="reportFilterSection" style="display:none;">
+        <div class="report-section-header">
+          <div class="report-section-label">2. Filter By</div>
+          <div class="report-filter-actions">
+            <button class="btn-filter-clear" onclick="clearAllFilters()">Clear All</button>
+          </div>
+        </div>
+        <div class="report-search-bar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="reportSearchInput" placeholder="Search across all fields..." oninput="setReportSearch(this.value)">
+        </div>
+        <div class="report-filters" id="reportFilters"></div>
+      </div>
+
+      <!-- Step 3: Results -->
+      <div class="report-section" id="reportResultSection" style="display:none;">
+        <div class="report-section-header">
+          <div class="report-section-label">3. Results <span class="report-count" id="reportCount">0</span></div>
+          <div class="report-result-actions">
+            <button class="btn-export" onclick="exportCSV()">↓ CSV</button>
+            <button class="btn-export" onclick="exportExcel()">↓ Excel</button>
+            <button class="btn-export" onclick="exportPDF()">↓ PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="reportTableWrap">
+          <table id="reportTable">
+            <thead id="reportThead"></thead>
+            <tbody id="reportTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="modal-overlay" id="recordModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Record</h3>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveRecord()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOVE MODAL -->
+<div class="modal-overlay move-modal" id="moveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Move Personnel</h3>
+      <button class="btn-close" onclick="closeMoveModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="move-person-name" id="movePersonName"></div>
+      <div class="move-person-detail" id="movePersonDetail"></div>
+      <div class="move-options">
+        <div class="move-option" onclick="selectMoveTarget('onsite')" id="moveOpt-onsite">
+          <div class="move-icon onsite-icon">◉</div>
+          <div>
+            <div class="move-label">Move to Onsite Personnel</div>
+            <div class="move-desc">Background cleared — will work on site</div>
+          </div>
+        </div>
+        <div class="move-option" onclick="selectMoveTarget('offsite')" id="moveOpt-offsite">
+          <div class="move-icon offsite-icon">◎</div>
+          <div>
+            <div class="move-label">Move to Off Site Personnel</div>
+            <div class="move-desc">Background cleared — will work remotely</div>
+          </div>
+        </div>
+        <div class="move-option" onclick="selectMoveTarget('ineligible')" id="moveOpt-ineligible">
+          <div class="move-icon ineligible-icon">✕</div>
+          <div>
+            <div class="move-label">Move to Ineligible Staff</div>
+            <div class="move-desc">Background failed — cannot be assigned</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeMoveModal()">Cancel</button>
+      <button class="btn-save" id="btnConfirmMove" onclick="confirmMove()" disabled>Move Personnel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay setup-modal" id="setupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Connect Google Sheet</h3>
+      <button class="btn-close" onclick="closeSetup()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setup-steps">
+        <div class="setup-step">
+          <span class="step-num">1</span>
+          <span class="step-text">Create a Google Sheet with 7 tabs named exactly: <code>Onsite</code>, <code>Offsite</code>, <code>Ineligible</code>, <code>Zones</code>, <code>Requested</code>, <code>Choice</code>, <code>TeamONE</code></span>
+        </div>
+        <div class="setup-step">
+          <span class="step-num">2</span>
+          <span class="step-text">Add the headers from each tab's table into Row 1 of the corresponding sheet tab.</span>
+        </div>
+        <div class="setup-step">
+          <span class="step-num">3</span>
+          <span class="step-text">Go to <strong>Extensions → Apps Script</strong>, paste the backend code (provided separately), and deploy as a Web App (execute as you, anyone can access).</span>
+        </div>
+        <div class="setup-step">
+          <span class="step-num">4</span>
+          <span class="step-text">Paste the deployed Web App URL below.</span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Apps Script Web App URL</label>
+        <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/…/exec">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeSetup()">Cancel</button>
+      <button class="btn-save" onclick="saveApiUrl()">Connect</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════
+   STATE & CONFIG
+   ═══════════════════════════════════════════ */
+// Auto-detect API URL: if served from Apps Script, use the same base URL
+let API_URL = 'https://script.google.com/macros/s/AKfycbzHN7JQHQwFKWqK-KCxYZ1oIL8jJlSra8YzhbKCyi-2AwTvK-4CIjBFZ_gXdV4KuJtWCw/exec';
+let activeTab = 'onsite';
+let editingRow = null;
+
+const TABS = {
+  onsite: {
+    sheet: 'Onsite',
+    fields: [
+      { key:'firstName', label:'First Name', type:'text', required:true },
+      { key:'lastName', label:'Last Name', type:'text', required:true },
+      { key:'w2_1099', label:'W2 / 1099', type:'select', options:['W2','1099'] },
+      { key:'office', label:'Office / Location', type:'text' },
+      { key:'background', label:'Background', type:'select', options:['Passed','Limited','Pending','Failed'] },
+      { key:'inPG', label:'In PG', type:'select', options:['Yes','No'] },
+      { key:'travelIn', label:'Travel Within State', type:'select', options:['Yes','No'] },
+      { key:'travelOut', label:'Travel Out of State', type:'select', options:['Yes','No'] },
+    ],
+    columns: ['firstName','lastName','w2_1099','office','background','inPG','travelIn','travelOut'],
+  },
+  offsite: {
+    sheet: 'Offsite',
+    fields: [
+      { key:'firstName', label:'First Name', type:'text', required:true },
+      { key:'lastName', label:'Last Name', type:'text', required:true },
+      { key:'title', label:'Title', type:'text' },
+      { key:'background', label:'Background', type:'select', options:['Cleared','Limited','Pending','Failed'] },
+      { key:'limitations', label:'Limitations', type:'select', options:['Yes','No'] },
+    ],
+    columns: ['firstName','lastName','title','background','limitations'],
+  },
+  ineligible: {
+    sheet: 'Ineligible',
+    fields: [
+      { key:'firstName', label:'First Name', type:'text', required:true },
+      { key:'lastName', label:'Last Name', type:'text', required:true },
+      { key:'title', label:'Title', type:'text' },
+    ],
+    columns: ['firstName','lastName','title'],
+  },
+  zones: {
+    sheet: 'Zones',
+    fields: [
+      { key:'county', label:'County', type:'text', required:true },
+      { key:'state', label:'State', type:'text', required:true },
+      { key:'entity', label:'Selling Entity', type:'select', options:['123','Aspen','Wildwood','Universal','Reimagine'] },
+      { key:'pgActive', label:'PG Active', type:'select', options:['Yes','No'] },
+    ],
+    columns: ['county','state','entity','pgActive'],
+  },
+  requested: {
+    sheet: 'Requested',
+    fields: [
+      { key:'firstName', label:'First Name', type:'text', required:true },
+      { key:'lastName', label:'Last Name', type:'text', required:true },
+      { key:'title', label:'Title', type:'text' },
+      { key:'office', label:'Office', type:'text' },
+      { key:'email', label:'Email', type:'text' },
+      { key:'requestedDate', label:'Requested Date', type:'date' },
+      { key:'requestedBy', label:'Requested By', type:'text' },
+      { key:'onsiteOffsite', label:'Onsite / Offsite', type:'select', options:['Onsite','Offsite'] },
+      { key:'background', label:'Background', type:'select', options:['Pending','Cleared','Limited','Failed'] },
+      { key:'travelIn', label:'Travel Within State', type:'select', options:['Yes','No'] },
+      { key:'travelOut', label:'Travel Out of State', type:'select', options:['Yes','No'] },
+    ],
+    columns: ['firstName','lastName','title','office','email','requestedDate','requestedBy','onsiteOffsite','background','travelIn','travelOut'],
+  },
+  choice: {
+    sheet: 'Choice',
+    fields: [
+      { key:'state', label:'State', type:'text', required:true },
+      { key:'area', label:'Area', type:'text' },
+      { key:'firstName', label:'First Name', type:'text', required:true },
+      { key:'lastName', label:'Last Name', type:'text', required:true },
+      { key:'email', label:'Email', type:'text' },
+      { key:'phone', label:'Phone Number', type:'text' },
+      { key:'background', label:'Background', type:'select', options:['Pending','Cleared','Limited','Failed'] },
+    ],
+    columns: ['state','area','firstName','lastName','email','phone','background'],
+  },
+  teamone: {
+    sheet: 'TeamONE',
+    fields: [
+      { key:'state', label:'State', type:'text', required:true },
+      { key:'area', label:'Area', type:'text' },
+      { key:'firstName', label:'First Name', type:'text', required:true },
+      { key:'lastName', label:'Last Name', type:'text', required:true },
+      { key:'email', label:'Email', type:'text' },
+      { key:'phone', label:'Phone Number', type:'text' },
+      { key:'background', label:'Background', type:'select', options:['Pending','Cleared','Limited','Failed'] },
+    ],
+    columns: ['state','area','firstName','lastName','email','phone','background'],
+  },
+};
+
+// In-memory data store
+let DATA = {};
+Object.keys(TABS).forEach(t => DATA[t] = []);
+
+/* ═══════════════════════════════════════════
+   TAB NAVIGATION
+   ═══════════════════════════════════════════ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('panel-' + activeTab).classList.add('active');
+  });
+});
+
+/* ═══════════════════════════════════════════
+   RENDERING
+   ═══════════════════════════════════════════ */
+function pillFor(val) {
+  if (!val) return '';
+  const v = val.toString().toLowerCase().trim();
+  if (v === 'yes') return `<span class="pill pill-yes">Yes</span>`;
+  if (v === 'no') return `<span class="pill pill-no">No</span>`;
+  if (v === 'passed' || v === 'cleared') return `<span class="pill pill-cleared">${val}</span>`;
+  if (v === 'limited') return `<span class="pill pill-limited">Limited</span>`;
+  if (v === 'failed') return `<span class="pill pill-failed">Failed</span>`;
+  if (v === 'pending') return `<span class="pill pill-pending">Pending</span>`;
+  if (v === 'w2') return `<span class="pill pill-w2">W2</span>`;
+  if (v === '1099') return `<span class="pill pill-1099">1099</span>`;
+  if (v === 'onsite') return `<span class="pill pill-onsite">Onsite</span>`;
+  if (v === 'offsite') return `<span class="pill pill-offsite">Offsite</span>`;
+  return val;
+}
+
+const pillFields = new Set(['w2_1099','background','inPG','travelIn','travelOut','limitations','pgActive','onsiteOffsite']);
+
+// Sort state per tab: { col: 'fieldKey', dir: 'asc'|'desc' }
+let sortState = {};
+
+function sortTab(tab, col) {
+  const cur = sortState[tab];
+  if (cur && cur.col === col) {
+    sortState[tab] = { col, dir: cur.dir === 'asc' ? 'desc' : 'asc' };
+  } else {
+    sortState[tab] = { col, dir: 'asc' };
+  }
+  renderTable(tab);
+}
+
+function renderTable(tab) {
+  const tbody = document.getElementById('tbody-' + tab);
+  const thead = document.getElementById('thead-' + tab);
+  const config = TABS[tab];
+  const colCount = config.columns.length + 1;
+  document.getElementById('badge-' + tab).textContent = DATA[tab].length;
+
+  // Render sortable headers
+  const sort = sortState[tab] || {};
+  if (thead) {
+    thead.innerHTML = '<tr>' + config.columns.map(col => {
+      const label = COL_LABELS[col] || col;
+      const isSorted = sort.col === col;
+      const arrow = isSorted ? (sort.dir === 'asc' ? '▲' : '▼') : '▲';
+      return `<th class="${isSorted ? 'sorted' : ''}" onclick="sortTab('${tab}','${col}')">${label} <span class="sort-arrow">${arrow}</span></th>`;
+    }).join('') + '<th>Actions</th></tr>';
+  }
+
+  // Sort data (work on index array to preserve original DATA order for edits/deletes)
+  let indices = DATA[tab].map((_, i) => i);
+  if (sort.col) {
+    indices.sort((a, b) => {
+      const va = (DATA[tab][a][sort.col] || '').toString().toLowerCase();
+      const vb = (DATA[tab][b][sort.col] || '').toString().toLowerCase();
+      const cmp = va.localeCompare(vb, undefined, { numeric: true });
+      return sort.dir === 'asc' ? cmp : -cmp;
+    });
+  }
+
+  if (!indices.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${colCount}">No records yet</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = indices.map(idx => {
+    const row = DATA[tab][idx];
+    const cells = config.columns.map(col => {
+      const val = row[col] || '';
+      if (col === 'phone') return `<td>${escHtml(formatPhone(val))}</td>`;
+      return `<td>${pillFields.has(col) ? pillFor(val) : escHtml(val)}</td>`;
+    }).join('');
+
+    // Build action buttons — add Move button for Requested tab
+    let moveBtn = '';
+    if (tab === 'requested') {
+      const bg = (row.background || '').toLowerCase();
+      if (bg === 'cleared') {
+        moveBtn = `<button class="btn-icon move move-green" onclick="openMoveModal(${idx})" title="Move — Background Cleared">→ Move</button>`;
+      } else if (bg === 'limited') {
+        moveBtn = `<button class="btn-icon move move-amber" onclick="openMoveModal(${idx})" title="Move — Background Limited">→ Move</button>`;
+      } else if (bg === 'failed') {
+        moveBtn = `<button class="btn-icon move move-red" onclick="openMoveModal(${idx})" title="Move to Ineligible — Background Failed">→ Ineligible</button>`;
+      }
+    }
+
+    return `<tr data-idx="${idx}">
+      ${cells}
+      <td>
+        <div class="row-actions">
+          ${moveBtn}
+          <button class="btn-icon" onclick="editRecord('${tab}',${idx})" title="Edit">✎</button>
+          <button class="btn-icon danger" onclick="deleteRecord('${tab}',${idx})" title="Delete">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Keep report source counts in sync
+  if (typeof refreshReportSources === 'function') refreshReportSources();
+  if (typeof renderPipeline === 'function') renderPipeline();
+  if (typeof renderDashboard === 'function') renderDashboard();
+}
+
+function renderAll() {
+  Object.keys(TABS).forEach(renderTable);
+  refreshReportSources();
+  renderDashboard();
+  renderPipeline();
+  if (typeof renderGreeting === 'function') renderGreeting();
+  if (typeof updateTabTitle === 'function') updateTabTitle();
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return s.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ═══════════════════════════════════════════
+   SEARCH / FILTER
+   ═══════════════════════════════════════════ */
+function filterTable(tab, query) {
+  const tbody = document.getElementById('tbody-' + tab);
+  const q = query.toLowerCase();
+  tbody.querySelectorAll('tr:not(.empty-row)').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+/* ═══════════════════════════════════════════
+   MODAL — ADD / EDIT
+   ═══════════════════════════════════════════ */
+function openModal(tab, idx) {
+  activeTab = tab;
+  editingRow = idx !== undefined ? idx : null;
+  const config = TABS[tab];
+  const isEdit = editingRow !== null;
+  const data = isEdit ? DATA[tab][editingRow] : {};
+
+  document.getElementById('modalTitle').textContent = isEdit ? 'Edit Record' : 'Add Record';
+
+  const body = document.getElementById('modalBody');
+  // Fields that should span full width in 2-col grid
+  const fullWidthKeys = new Set(['email']);
+
+  body.innerHTML = config.fields.map((f, i) => {
+    const val = data[f.key] || '';
+    const wide = fullWidthKeys.has(f.key) ? ' full-width' : '';
+    let html = '';
+    if (f.type === 'select') {
+      const btns = f.options.map(o =>
+        `<button type="button" class="btn-toggle${val===o?' selected':''}" data-val="${o}" onclick="toggleSelect('${f.key}',this)">${o}</button>`
+      ).join('');
+      html = `<div class="form-group${wide}">
+        <label>${f.label}${f.required ? ' *' : ''}</label>
+        <input type="hidden" id="field-${f.key}" value="${escHtml(val)}">
+        <div class="btn-group" data-field="${f.key}">${btns}</div>
+      </div>`;
+    } else {
+      const isPhone = f.key === 'phone';
+      const displayVal = isPhone ? formatPhone(val) : escHtml(val);
+      html = `<div class="form-group${wide}">
+        <label>${f.label}${f.required ? ' *' : ''}</label>
+        <input type="${f.type}" id="field-${f.key}" value="${displayVal}" ${f.required?'required':''} ${isPhone ? 'oninput="handlePhoneInput(this)" maxlength="14" placeholder="(xxx) xxx-xxxx"' : ''}>
+      </div>`;
+    }
+    return html;
+  }).join('');
+
+  document.getElementById('recordModal').classList.add('open');
+  setTimeout(() => {
+    const first = body.querySelector('input, select');
+    if (first) first.focus();
+  }, 100);
+}
+
+function formatPhone(val) {
+  if (!val) return '';
+  const digits = val.toString().replace(/\D/g, '').slice(0, 10);
+  if (digits.length === 0) return '';
+  if (digits.length <= 3) return '(' + digits;
+  if (digits.length <= 6) return '(' + digits.slice(0,3) + ') ' + digits.slice(3);
+  return '(' + digits.slice(0,3) + ') ' + digits.slice(3,6) + '-' + digits.slice(6);
+}
+
+function handlePhoneInput(el) {
+  const pos = el.selectionStart;
+  const prevLen = el.value.length;
+  el.value = formatPhone(el.value);
+  const newLen = el.value.length;
+  const newPos = pos + (newLen - prevLen);
+  el.setSelectionRange(newPos, newPos);
+}
+
+function toggleSelect(fieldKey, btn) {
+  const group = btn.closest('.btn-group');
+  group.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('field-' + fieldKey).value = btn.dataset.val;
+}
+
+function closeModal() {
+  document.getElementById('recordModal').classList.remove('open');
+  editingRow = null;
+}
+
+function saveRecord() {
+  const config = TABS[activeTab];
+  const record = {};
+  let valid = true;
+
+  config.fields.forEach(f => {
+    const el = document.getElementById('field-' + f.key);
+    record[f.key] = el ? el.value.trim() : '';
+    if (f.required && !record[f.key]) valid = false;
+  });
+
+  if (!valid) { toast('Please fill in all required fields', 'error'); return; }
+
+  const savedIdx = editingRow !== null ? editingRow : DATA[activeTab].length - 1;
+  const savedTab = activeTab;
+
+  if (editingRow !== null) {
+    DATA[activeTab][editingRow] = record;
+  } else {
+    DATA[activeTab].push(record);
+  }
+
+  renderTable(activeTab);
+  closeModal();
+  syncToSheet(activeTab);
+  toast(savedIdx === editingRow ? 'Record updated' : 'Record added', 'success');
+  pulseRow(savedTab, savedIdx);
+}
+
+function editRecord(tab, idx) {
+  // Switch to the right tab panel visually
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + tab);
+  });
+  openModal(tab, idx);
+}
+
+function deleteRecord(tab, idx) {
+  if (!confirm('Delete this record?')) return;
+  DATA[tab].splice(idx, 1);
+  renderTable(tab);
+  syncToSheet(tab);
+  toast('Record deleted', 'success');
+}
+
+/* ═══════════════════════════════════════════
+   GOOGLE SHEETS SYNC
+   ═══════════════════════════════════════════ */
+function updateSyncStatus(state) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  dot.className = 'sync-dot';
+  if (state === 'connected') { txt.textContent = 'Connected'; }
+  else if (state === 'syncing') { dot.classList.add('syncing'); txt.textContent = 'Syncing…'; }
+  else if (state === 'error') { dot.classList.add('disconnected'); txt.textContent = 'Sync error'; }
+  else { dot.classList.add('disconnected'); txt.textContent = 'Not connected'; }
+}
+
+async function loadFromSheet() {
+  if (!API_URL) return;
+  updateSyncStatus('syncing');
+  try {
+    const res = await fetch(API_URL + '?action=getAll');
+    const json = await res.json();
+    if (json.status === 'ok') {
+      Object.keys(TABS).forEach(tab => {
+        const sheetName = TABS[tab].sheet;
+        if (json.data[sheetName]) {
+          DATA[tab] = json.data[sheetName];
+        }
+      });
+      renderAll();
+      updateSyncStatus('connected');
+    } else {
+      updateSyncStatus('error');
+    }
+  } catch (e) {
+    console.error('Load error:', e);
+    updateSyncStatus('error');
+  }
+}
+
+async function syncToSheet(tab) {
+  if (!API_URL) return;
+  updateSyncStatus('syncing');
+  try {
+    const payload = {
+      action: 'saveTab',
+      tab: TABS[tab].sheet,
+      data: DATA[tab],
+      columns: TABS[tab].columns,
+    };
+    await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload),
+    });
+    updateSyncStatus('connected');
+  } catch (e) {
+    console.error('Sync error:', e);
+    updateSyncStatus('error');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   SETUP
+   ═══════════════════════════════════════════ */
+function openSetup() {
+  document.getElementById('apiUrlInput').value = API_URL;
+  document.getElementById('setupModal').classList.add('open');
+}
+function closeSetup() {
+  document.getElementById('setupModal').classList.remove('open');
+}
+function saveApiUrl() {
+  const url = document.getElementById('apiUrlInput').value.trim();
+  if (!url) { toast('Please enter the Web App URL', 'error'); return; }
+  API_URL = url;
+  localStorage.setItem('PURE_API_URL', url);
+  closeSetup();
+  toast('Connecting to sheet…');
+  loadFromSheet();
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════ */
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ═══════════════════════════════════════════
+   REPORTS ENGINE
+   ═══════════════════════════════════════════ */
+let reportSource = null; // null = not selected, 'all' or a tab key
+let reportFilters = {};  // { columnKey: selectedValue }
+let reportSearchQuery = ''; // free-text search across all fields
+
+const TAB_LABELS = {
+  onsite: 'Onsite Personnel',
+  offsite: 'Off Site Personnel',
+  ineligible: 'Ineligible Staff',
+  zones: 'Zones',
+  requested: 'Requested Staff',
+  choice: 'Choice Inspectors',
+  teamone: 'Team ONE Inspectors',
+};
+
+// Friendly column labels
+const COL_LABELS = {
+  firstName: 'First Name', lastName: 'Last Name', w2_1099: 'W2/1099',
+  office: 'Office', background: 'Background', inPG: 'In PG',
+  travelIn: 'Travel In-State', travelOut: 'Travel Out-of-State',
+  title: 'Title', limitations: 'Limitations',
+  county: 'County', state: 'State', entity: 'Selling Entity', pgActive: 'PG Active',
+  email: 'Email', requestedDate: 'Req. Date', requestedBy: 'Requested By',
+  onsiteOffsite: 'Onsite/Offsite', area: 'Area', phone: 'Phone',
+  _source: 'Source Tab',
+};
+
+function initReportSources() {
+  const grid = document.getElementById('reportSourceGrid');
+  // "All Data" card
+  let html = `<div class="source-card source-card-all" data-src="all" onclick="selectReportSource('all')">
+    <div class="source-name">All Data</div>
+    <div class="source-count">Combined view</div>
+  </div>`;
+  Object.keys(TABS).forEach(tab => {
+    html += `<div class="source-card" data-src="${tab}" onclick="selectReportSource('${tab}')">
+      <div class="source-name">${TAB_LABELS[tab]}</div>
+      <div class="source-count" id="rsrc-${tab}">${DATA[tab].length} records</div>
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function selectReportSource(src) {
+  reportSource = src;
+  reportFilters = {};
+  reportSearchQuery = '';
+  reportSortState = {};
+  const searchInput = document.getElementById('reportSearchInput');
+  if (searchInput) searchInput.value = '';
+
+  // Highlight active source card
+  document.querySelectorAll('.source-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.src === src);
+  });
+
+  buildReportFilters();
+  runReport();
+}
+
+function getReportDataset() {
+  // Returns { rows: [...], columns: [...] }
+  if (!reportSource) return { rows: [], columns: [] };
+
+  if (reportSource === 'all') {
+    // Merge all tabs, add _source column, unify all columns
+    const allCols = new Set();
+    allCols.add('_source');
+    Object.keys(TABS).forEach(tab => {
+      TABS[tab].columns.forEach(c => allCols.add(c));
+    });
+    const columns = Array.from(allCols);
+    const rows = [];
+    Object.keys(TABS).forEach(tab => {
+      DATA[tab].forEach(row => {
+        const r = { _source: TAB_LABELS[tab] };
+        columns.forEach(c => { if (c !== '_source') r[c] = row[c] || ''; });
+        rows.push(r);
+      });
+    });
+    return { rows, columns };
+  } else {
+    const config = TABS[reportSource];
+    return {
+      rows: DATA[reportSource].map(r => ({ ...r })),
+      columns: [...config.columns],
+    };
+  }
+}
+
+function buildReportFilters() {
+  const section = document.getElementById('reportFilterSection');
+  const container = document.getElementById('reportFilters');
+  if (!reportSource) { section.style.display = 'none'; return; }
+  section.style.display = '';
+
+  const { rows, columns } = getReportDataset();
+
+  // For each column, discover unique values
+  let html = '';
+  columns.forEach(col => {
+    const uniqueVals = [...new Set(rows.map(r => (r[col] || '').toString().trim()).filter(Boolean))].sort();
+    const label = COL_LABELS[col] || col;
+
+    if (uniqueVals.length > 0 && uniqueVals.length <= 50) {
+      // Dropdown filter
+      const opts = uniqueVals.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+      html += `<div class="report-filter-group">
+        <label>${label}</label>
+        <select data-col="${col}" onchange="setReportFilter('${col}',this.value)">
+          <option value="">All</option>
+          ${opts}
+        </select>
+      </div>`;
+    } else if (uniqueVals.length > 50) {
+      // Text search for high-cardinality columns
+      html += `<div class="report-filter-group">
+        <label>${label}</label>
+        <input type="text" placeholder="Search..." data-col="${col}" oninput="setReportFilter('${col}',this.value)">
+      </div>`;
+    }
+  });
+
+  container.innerHTML = html || '<div style="color:var(--gray-400);font-size:12px;font-style:italic;">No filterable columns</div>';
+}
+
+function setReportFilter(col, val) {
+  if (val) {
+    reportFilters[col] = val;
+  } else {
+    delete reportFilters[col];
+  }
+  runReport();
+}
+
+function setReportSearch(val) {
+  reportSearchQuery = val.toLowerCase().trim();
+  runReport();
+}
+
+function clearAllFilters() {
+  reportFilters = {};
+  reportSearchQuery = '';
+  document.querySelectorAll('#reportFilters select').forEach(s => s.value = '');
+  document.querySelectorAll('#reportFilters input').forEach(i => i.value = '');
+  const searchInput = document.getElementById('reportSearchInput');
+  if (searchInput) searchInput.value = '';
+  runReport();
+}
+
+let reportSortState = {}; // { col, dir }
+
+function sortReport(col) {
+  const cur = reportSortState;
+  if (cur.col === col) {
+    reportSortState = { col, dir: cur.dir === 'asc' ? 'desc' : 'asc' };
+  } else {
+    reportSortState = { col, dir: 'asc' };
+  }
+  runReport();
+}
+
+function runReport() {
+  const resultSection = document.getElementById('reportResultSection');
+  if (!reportSource) { resultSection.style.display = 'none'; return; }
+  resultSection.style.display = '';
+
+  const { rows, columns } = getReportDataset();
+
+  // Apply column filters + global search
+  let filtered = rows.filter(row => {
+    // Column filters
+    const passesFilters = Object.entries(reportFilters).every(([col, val]) => {
+      const cellVal = (row[col] || '').toString().toLowerCase();
+      const filterVal = val.toLowerCase();
+      const filterEl = document.querySelector(`#reportFilters [data-col="${col}"]`);
+      if (filterEl && filterEl.tagName === 'SELECT') {
+        return cellVal === filterVal;
+      }
+      return cellVal.includes(filterVal);
+    });
+    if (!passesFilters) return false;
+
+    // Global search
+    if (reportSearchQuery) {
+      const rowText = columns.map(c => (row[c] || '').toString().toLowerCase()).join(' ');
+      return rowText.includes(reportSearchQuery);
+    }
+    return true;
+  });
+
+  // Sort
+  const rsort = reportSortState;
+  if (rsort.col) {
+    filtered.sort((a, b) => {
+      const va = (a[rsort.col] || '').toString().toLowerCase();
+      const vb = (b[rsort.col] || '').toString().toLowerCase();
+      const cmp = va.localeCompare(vb, undefined, { numeric: true });
+      return rsort.dir === 'asc' ? cmp : -cmp;
+    });
+  }
+
+  // Update count
+  document.getElementById('reportCount').textContent = filtered.length;
+
+  // Render sortable header
+  const thead = document.getElementById('reportThead');
+  thead.innerHTML = '<tr>' + columns.map(c => {
+    const label = COL_LABELS[c] || c;
+    const isSorted = rsort.col === c;
+    const arrow = isSorted ? (rsort.dir === 'asc' ? '▲' : '▼') : '▲';
+    return `<th class="${isSorted ? 'sorted' : ''}" onclick="sortReport('${c}')">${label} <span class="sort-arrow">${arrow}</span></th>`;
+  }).join('') + '</tr>';
+
+  // Render body
+  const tbody = document.getElementById('reportTbody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${columns.length}">No matching records</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(row => {
+    return '<tr>' + columns.map(col => {
+      const val = row[col] || '';
+      if (col === '_source') return `<td><span class="report-table-source">${escHtml(val)}</span></td>`;
+      if (col === 'phone') return `<td>${escHtml(formatPhone(val))}</td>`;
+      if (pillFields.has(col)) return `<td>${pillFor(val)}</td>`;
+      return `<td>${escHtml(val)}</td>`;
+    }).join('') + '</tr>';
+  }).join('');
+}
+
+function getFilteredReportData() {
+  const { rows, columns } = getReportDataset();
+  const filtered = rows.filter(row => {
+    const passesFilters = Object.entries(reportFilters).every(([col, val]) => {
+      const cellVal = (row[col] || '').toString().toLowerCase();
+      const filterVal = val.toLowerCase();
+      const filterEl = document.querySelector(`#reportFilters [data-col="${col}"]`);
+      if (filterEl && filterEl.tagName === 'SELECT') return cellVal === filterVal;
+      return cellVal.includes(filterVal);
+    });
+    if (!passesFilters) return false;
+    if (reportSearchQuery) {
+      const rowText = columns.map(c => (row[c] || '').toString().toLowerCase()).join(' ');
+      return rowText.includes(reportSearchQuery);
+    }
+    return true;
+  });
+  const headers = columns.map(c => COL_LABELS[c] || c);
+  return { filtered, columns, headers };
+}
+
+function getReportFilename(ext) {
+  const srcLabel = reportSource === 'all' ? 'All_Data' : (TAB_LABELS[reportSource] || reportSource).replace(/\s+/g, '_');
+  return `PURE_Report_${srcLabel}_${new Date().toISOString().slice(0,10)}.${ext}`;
+}
+
+function exportCSV() {
+  const { filtered, columns, headers } = getFilteredReportData();
+  const csvRows = [headers.join(',')];
+  filtered.forEach(row => {
+    csvRows.push(columns.map(col => {
+      let v = (row[col] || '').toString().replace(/"/g, '""');
+      return v.includes(',') || v.includes('"') || v.includes('\n') ? `"${v}"` : v;
+    }).join(','));
+  });
+  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = getReportFilename('csv');
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('CSV exported', 'success');
+}
+
+function exportExcel() {
+  const { filtered, columns, headers } = getFilteredReportData();
+  const wsData = [headers];
+  filtered.forEach(row => {
+    wsData.push(columns.map(col => (row[col] || '').toString()));
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Auto column widths
+  ws['!cols'] = headers.map((h, i) => {
+    let maxLen = h.length;
+    filtered.forEach(row => {
+      const v = (row[columns[i]] || '').toString();
+      if (v.length > maxLen) maxLen = v.length;
+    });
+    return { wch: Math.min(maxLen + 2, 30) };
+  });
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Report');
+  XLSX.writeFile(wb, getReportFilename('xlsx'));
+  toast('Excel exported', 'success');
+}
+
+function exportPDF() {
+  const { filtered, columns, headers } = getFilteredReportData();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: columns.length > 7 ? 'landscape' : 'portrait', unit: 'pt', format: 'letter' });
+
+  // Title
+  const srcLabel = reportSource === 'all' ? 'All Data' : (TAB_LABELS[reportSource] || reportSource);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.setTextColor(27, 42, 74);
+  doc.text('PURE Personnel Overview — ' + srcLabel, 40, 36);
+
+  // Subtitle with filter info and date
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(100, 100, 100);
+  const filterDesc = Object.entries(reportFilters).map(([k, v]) => `${COL_LABELS[k] || k}: ${v}`).join(', ');
+  doc.text(`${filtered.length} records` + (filterDesc ? ' — Filtered by ' + filterDesc : '') + '  |  ' + new Date().toLocaleDateString(), 40, 50);
+
+  // Table
+  const bodyData = filtered.map(row => columns.map(col => (row[col] || '').toString()));
+
+  doc.autoTable({
+    head: [headers],
+    body: bodyData,
+    startY: 62,
+    margin: { left: 40, right: 40 },
+    styles: {
+      fontSize: 8,
+      cellPadding: 4,
+      textColor: [27, 42, 74],
+      lineColor: [203, 213, 225],
+      lineWidth: 0.5,
+    },
+    headStyles: {
+      fillColor: [27, 42, 74],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: 8,
+    },
+    alternateRowStyles: {
+      fillColor: [248, 250, 252],
+    },
+    didDrawPage: function(data) {
+      // Footer
+      doc.setFontSize(7);
+      doc.setTextColor(150);
+      doc.text('PURE Personnel Overview', 40, doc.internal.pageSize.height - 20);
+      doc.text('Page ' + doc.internal.getNumberOfPages(), doc.internal.pageSize.width - 80, doc.internal.pageSize.height - 20);
+    },
+  });
+
+  doc.save(getReportFilename('pdf'));
+  toast('PDF exported', 'success');
+}
+
+function exportPrint() {
+  window.print();
+}
+
+// Refresh source counts when data changes
+function refreshReportSources() {
+  Object.keys(TABS).forEach(tab => {
+    const el = document.getElementById('rsrc-' + tab);
+    if (el) el.textContent = DATA[tab].length + ' records';
+  });
+}
+
+/* ═══════════════════════════════════════════
+   MOVE WORKFLOW (Requested → Onsite/Offsite/Ineligible)
+   ═══════════════════════════════════════════ */
+let moveIdx = null;
+let moveTarget = null;
+
+function openMoveModal(idx) {
+  moveIdx = idx;
+  moveTarget = null;
+  const row = DATA.requested[idx];
+  const bg = (row.background || '').toLowerCase();
+
+  document.getElementById('movePersonName').textContent = (row.firstName || '') + ' ' + (row.lastName || '');
+  const details = [row.title, row.office, row.onsiteOffsite].filter(Boolean).join(' · ');
+  document.getElementById('movePersonDetail').textContent = details || '';
+
+  // Show/hide options based on background status
+  const optOnsite = document.getElementById('moveOpt-onsite');
+  const optOffsite = document.getElementById('moveOpt-offsite');
+  const optIneligible = document.getElementById('moveOpt-ineligible');
+
+  document.querySelectorAll('.move-option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('btnConfirmMove').disabled = true;
+
+  if (bg === 'failed') {
+    // Failed → only show Ineligible, auto-select it
+    optOnsite.style.display = 'none';
+    optOffsite.style.display = 'none';
+    optIneligible.style.display = 'flex';
+    selectMoveTarget('ineligible');
+  } else if (bg === 'limited') {
+    // Limited → only Offsite
+    optOnsite.style.display = 'none';
+    optOffsite.style.display = 'flex';
+    optIneligible.style.display = 'none';
+    selectMoveTarget('offsite');
+  } else {
+    // Cleared → show Onsite/Offsite, pre-select based on their onsiteOffsite field
+    optOnsite.style.display = 'flex';
+    optOffsite.style.display = 'flex';
+    optIneligible.style.display = 'none';
+    const pref = (row.onsiteOffsite || '').toLowerCase();
+    if (pref === 'onsite') selectMoveTarget('onsite');
+    else if (pref === 'offsite') selectMoveTarget('offsite');
+  }
+
+  document.getElementById('moveModal').classList.add('open');
+}
+
+function selectMoveTarget(target) {
+  moveTarget = target;
+  document.querySelectorAll('.move-option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('moveOpt-' + target).classList.add('selected');
+  document.getElementById('btnConfirmMove').disabled = false;
+}
+
+function closeMoveModal() {
+  document.getElementById('moveModal').classList.remove('open');
+  moveIdx = null;
+  moveTarget = null;
+}
+
+function confirmMove() {
+  if (moveIdx === null || !moveTarget) return;
+  const row = DATA.requested[moveIdx];
+  const name = (row.firstName || '') + ' ' + (row.lastName || '');
+
+  // Build the new record for the target tab
+  let newRecord = {};
+  const srcBg = (row.background || '').toLowerCase();
+  const isLimited = srcBg === 'limited';
+
+  if (moveTarget === 'onsite') {
+    newRecord = {
+      firstName: row.firstName || '',
+      lastName: row.lastName || '',
+      w2_1099: '',
+      office: row.office || '',
+      background: isLimited ? 'Limited' : 'Passed',
+      inPG: '',
+      travelIn: row.travelIn || '',
+      travelOut: row.travelOut || '',
+    };
+  } else if (moveTarget === 'offsite') {
+    newRecord = {
+      firstName: row.firstName || '',
+      lastName: row.lastName || '',
+      title: row.title || '',
+      background: isLimited ? 'Limited' : 'Cleared',
+      limitations: isLimited ? 'Yes' : '',
+    };
+  } else if (moveTarget === 'ineligible') {
+    newRecord = {
+      firstName: row.firstName || '',
+      lastName: row.lastName || '',
+      title: row.title || '',
+    };
+  }
+
+  // Add to target, remove from requested
+  DATA[moveTarget].push(newRecord);
+  DATA.requested.splice(moveIdx, 1);
+
+  // Re-render affected tabs
+  renderTable('requested');
+  renderTable(moveTarget);
+
+  // Sync both tabs
+  syncToSheet('requested');
+  syncToSheet(moveTarget);
+
+  closeMoveModal();
+
+  const targetLabels = { onsite: 'Onsite Personnel', offsite: 'Off Site Personnel', ineligible: 'Ineligible Staff' };
+  toast(`${name} moved to ${targetLabels[moveTarget]}`, 'success');
+  if (moveTarget !== 'ineligible') fireConfetti();
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════ */
+function renderDashboard() {
+  const onsite = DATA.onsite.length;
+  const offsite = DATA.offsite.length;
+  const ineligible = DATA.ineligible.length;
+  const requested = DATA.requested.length;
+  const choice = DATA.choice.length;
+  const teamone = DATA.teamone.length;
+  const zones = DATA.zones.length;
+  const total = onsite + offsite + ineligible + requested + choice + teamone;
+
+  // Count backgrounds
+  let pending = 0, cleared = 0, failed = 0, limited = 0;
+  ['onsite','offsite','requested','choice','teamone'].forEach(tab => {
+    DATA[tab].forEach(r => {
+      const bg = (r.background || '').toLowerCase();
+      if (bg === 'pending') pending++;
+      else if (bg === 'cleared' || bg === 'passed') cleared++;
+      else if (bg === 'limited') limited++;
+      else if (bg === 'failed') failed++;
+    });
+  });
+
+  // Cards
+  animateCounter(document.getElementById('dash-total'), total);
+  document.getElementById('dash-total-sub').textContent = `${onsite + offsite} active · ${requested} requested · ${choice + teamone} inspectors`;
+  animateCounter(document.getElementById('dash-pending'), pending);
+  animateCounter(document.getElementById('dash-cleared'), onsite + offsite);
+  animateCounter(document.getElementById('dash-ineligible'), ineligible);
+
+  // Category bars
+  const cats = [
+    { label: 'Onsite', val: onsite, fill: 'fill-blue' },
+    { label: 'Offsite', val: offsite, fill: 'fill-green' },
+    { label: 'Requested', val: requested, fill: 'fill-amber' },
+    { label: 'Choice Insp.', val: choice, fill: 'fill-purple' },
+    { label: 'Team ONE', val: teamone, fill: 'fill-purple' },
+    { label: 'Ineligible', val: ineligible, fill: 'fill-red' },
+  ];
+  const maxCat = Math.max(...cats.map(c => c.val), 1);
+  document.getElementById('dashBars').innerHTML = cats.map(c => `
+    <div class="dash-bar-item">
+      <div class="dash-bar-label">${c.label}</div>
+      <div class="dash-bar-track">
+        <div class="dash-bar-fill ${c.fill}" style="width:${Math.max((c.val/maxCat)*100, c.val ? 12 : 0)}%">${c.val}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Donut chart
+  drawDonut([
+    { val: cleared, color: '#16A34A', label: 'Cleared/Passed' },
+    { val: limited, color: '#D97706', label: 'Limited' },
+    { val: pending, color: '#94A3B8', label: 'Pending' },
+    { val: failed, color: '#DC2626', label: 'Failed' },
+  ]);
+
+  // Travel bars
+  let travelIn = 0, travelOut = 0, noTravelIn = 0, noTravelOut = 0;
+  ['onsite','requested'].forEach(tab => {
+    DATA[tab].forEach(r => {
+      if ((r.travelIn || '').toLowerCase() === 'yes') travelIn++; else noTravelIn++;
+      if ((r.travelOut || '').toLowerCase() === 'yes') travelOut++; else noTravelOut++;
+    });
+  });
+  const maxT = Math.max(travelIn, travelOut, noTravelIn, noTravelOut, 1);
+  document.getElementById('dashTravel').innerHTML = [
+    { label: 'In-State Yes', val: travelIn, fill: 'fill-green' },
+    { label: 'In-State No', val: noTravelIn, fill: 'fill-red' },
+    { label: 'Out-of-State Yes', val: travelOut, fill: 'fill-green' },
+    { label: 'Out-of-State No', val: noTravelOut, fill: 'fill-red' },
+  ].map(c => `
+    <div class="dash-bar-item">
+      <div class="dash-bar-label">${c.label}</div>
+      <div class="dash-bar-track">
+        <div class="dash-bar-fill ${c.fill}" style="width:${Math.max((c.val/maxT)*100, c.val ? 12 : 0)}%">${c.val}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Zones by entity
+  const entityCounts = {};
+  DATA.zones.forEach(r => {
+    const e = r.entity || 'Unknown';
+    entityCounts[e] = (entityCounts[e] || 0) + 1;
+  });
+  const entities = Object.entries(entityCounts).sort((a,b) => b[1] - a[1]);
+  const maxZ = Math.max(...entities.map(e => e[1]), 1);
+  const zFills = ['fill-blue','fill-green','fill-amber','fill-purple','fill-red'];
+  document.getElementById('dashZones').innerHTML = entities.length ? entities.map((e, i) => `
+    <div class="dash-bar-item">
+      <div class="dash-bar-label">${e[0]}</div>
+      <div class="dash-bar-track">
+        <div class="dash-bar-fill ${zFills[i % zFills.length]}" style="width:${Math.max((e[1]/maxZ)*100, 12)}%">${e[1]}</div>
+      </div>
+    </div>
+  `).join('') : '<div style="color:var(--gray-400);font-size:12px;font-style:italic;">No zones added yet</div>';
+
+  // Background check alerts
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const alertsContainer = document.getElementById('dashAlerts');
+  const alertList = document.getElementById('alertList');
+  if (!alertsContainer || !alertList) return;
+
+  const now = new Date();
+  const alerts = [];
+
+  DATA.requested.forEach((r, idx) => {
+    const bg = (r.background || '').toLowerCase();
+    if (bg !== 'pending') return; // only alert on pending backgrounds
+
+    const dateStr = r.requestedDate;
+    if (!dateStr) return;
+
+    const reqDate = new Date(dateStr);
+    if (isNaN(reqDate.getTime())) return;
+
+    const diffDays = Math.floor((now - reqDate) / (1000 * 60 * 60 * 24));
+
+    let tier = null;
+    if (diffDays >= 90) tier = 90;
+    else if (diffDays >= 60) tier = 60;
+    else if (diffDays >= 30) tier = 30;
+
+    if (tier) {
+      alerts.push({
+        name: (r.firstName || '') + ' ' + (r.lastName || ''),
+        title: r.title || '',
+        office: r.office || '',
+        days: diffDays,
+        tier: tier,
+        date: dateStr,
+        idx: idx
+      });
+    }
+  });
+
+  if (!alerts.length) {
+    alertsContainer.style.display = 'block';
+    alertList.innerHTML = '<div class="alert-empty">✓ No overdue background checks — all clear.</div>';
+    return;
+  }
+
+  // Sort by most overdue first
+  alerts.sort((a, b) => b.days - a.days);
+  alertsContainer.style.display = 'block';
+
+  alertList.innerHTML = alerts.map((a, i) => {
+    const tierLabel = a.tier >= 90 ? '90+ days' : a.tier >= 60 ? '60+ days' : '30+ days';
+    const icon = a.tier >= 90 ? '🔴' : a.tier >= 60 ? '🟠' : '🟡';
+    const detail = [a.title, a.office, 'since ' + a.date].filter(Boolean).join(' · ');
+    return `<div class="alert-item alert-${a.tier}" style="animation-delay:${i * 0.05}s; cursor:pointer;" onclick="goToAlertRecord(${a.idx})" title="Click to view/edit">
+      <div class="alert-item-left">
+        <div class="alert-icon">${icon}</div>
+        <div>
+          <div class="alert-name">${escHtml(a.name)}</div>
+          <div class="alert-detail">${escHtml(detail)}</div>
+        </div>
+      </div>
+      <div class="alert-badge">${tierLabel} · ${a.days}d pending</div>
+    </div>`;
+  }).join('');
+}
+
+function goToAlertRecord(idx) {
+  switchToTab('requested');
+  setTimeout(() => {
+    pulseRow('requested', idx);
+    setTimeout(() => editRecord('requested', idx), 400);
+  }, 200);
+}
+
+function drawDonut(segments) {
+  const canvas = document.getElementById('dashDonut');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const total = segments.reduce((s, seg) => s + seg.val, 0);
+  const cx = 80, cy = 80, r = 60, r2 = 36;
+
+  ctx.clearRect(0, 0, 160, 160);
+
+  if (total === 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r2, 0, Math.PI * 2, true);
+    ctx.fillStyle = document.body.classList.contains('dark') ? '#334155' : '#E2E8F0';
+    ctx.fill();
+    document.getElementById('dashLegend').innerHTML = '<div class="legend-item" style="color:var(--gray-400);font-style:italic;">No data yet</div>';
+    return;
+  }
+
+  let angle = -Math.PI / 2;
+  segments.forEach(seg => {
+    if (!seg.val) return;
+    const sweep = (seg.val / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, angle, angle + sweep);
+    ctx.arc(cx, cy, r2, angle + sweep, angle, true);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    angle += sweep;
+  });
+
+  // Center text
+  ctx.fillStyle = document.body.classList.contains('dark') ? '#E2E8F0' : '#1B2A4A';
+  ctx.font = 'bold 20px Fraunces';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(total, cx, cy - 6);
+  ctx.font = '500 9px DM Sans';
+  ctx.fillStyle = document.body.classList.contains('dark') ? '#94A3B8' : '#475569';
+  ctx.fillText('TOTAL', cx, cy + 10);
+
+  // Legend
+  document.getElementById('dashLegend').innerHTML = segments.map(seg =>
+    `<div class="legend-item"><span class="legend-dot" style="background:${seg.color}"></span>${seg.label}: ${seg.val}</div>`
+  ).join('');
+}
+
+/* ═══════════════════════════════════════════
+   WORKFLOW PIPELINE
+   ═══════════════════════════════════════════ */
+function renderPipeline() {
+  // Pending/Cleared/Failed from Requested tab (people still in the queue)
+  let pending = 0, cleared = 0, failed = 0;
+  DATA.requested.forEach(r => {
+    const bg = (r.background || '').toLowerCase();
+    if (bg === 'pending') pending++;
+    else if (bg === 'cleared') cleared++;
+    else if (bg === 'failed') failed++;
+  });
+
+  // Limited = count from Requested + anyone already moved to Onsite/Offsite with Limited status
+  let limited = 0;
+  ['requested','onsite','offsite'].forEach(tab => {
+    DATA[tab].forEach(r => {
+      if ((r.background || '').toLowerCase() === 'limited') limited++;
+    });
+  });
+
+  // Ineligible = total in that tab
+  const ineligible = DATA.ineligible.length;
+
+  const el = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  el('pipe-pending', pending);
+  el('pipe-cleared', cleared);
+  el('pipe-limited', limited);
+  el('pipe-failed', ineligible);
+  el('pipe-onsite', DATA.onsite.length);
+  el('pipe-offsite', DATA.offsite.length);
+}
+
+/* ═══════════════════════════════════════════
+   DARK MODE
+   ═══════════════════════════════════════════ */
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('PURE_DARK', document.body.classList.contains('dark') ? '1' : '0');
+  // Redraw donut with correct colors
+  renderDashboard();
+}
+// Restore dark mode preference
+if (localStorage.getItem('PURE_DARK') === '1') document.body.classList.add('dark');
+
+/* ═══════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+   ═══════════════════════════════════════════ */
+document.addEventListener('keydown', (e) => {
+  // Don't fire in inputs/selects/textareas
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  // Don't fire if modal open
+  if (document.querySelector('.modal-overlay.open') || document.getElementById('cmdOverlay').classList.contains('open')) {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeMoveModal();
+      closeSetup();
+      closeCmd();
+    }
+    return;
+  }
+
+  const tabKeys = ['dashboard','requested','onsite','offsite','ineligible','zones','choice','teamone','reports'];
+  const currentIdx = tabKeys.indexOf(activeTab);
+
+  switch(e.key) {
+    case '/':
+      e.preventDefault();
+      openCmd();
+      break;
+    case 'n':
+    case 'N':
+      if (TABS[activeTab]) {
+        e.preventDefault();
+        openModal(activeTab);
+      }
+      break;
+    case 'd':
+    case 'D':
+      e.preventDefault();
+      toggleDark();
+      break;
+    case 'ArrowLeft':
+      e.preventDefault();
+      if (currentIdx > 0) switchToTab(tabKeys[currentIdx - 1]);
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      if (currentIdx < tabKeys.length - 1) switchToTab(tabKeys[currentIdx + 1]);
+      break;
+    case 'Escape':
+      closeModal();
+      closeMoveModal();
+      closeSetup();
+      break;
+  }
+});
+
+// Enter to save in modal
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && document.getElementById('recordModal').classList.contains('open')) {
+    if (e.target.tagName !== 'BUTTON') {
+      e.preventDefault();
+      saveRecord();
+    }
+  }
+});
+
+function switchToTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+  const panel = document.getElementById('panel-' + tab);
+  if (panel) panel.classList.add('active');
+  activeTab = tab;
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATED COUNTERS
+   ═══════════════════════════════════════════ */
+function animateCounter(el, target) {
+  if (!el) return;
+  const duration = 600;
+  const start = performance.now();
+  const from = 0;
+  const step = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(from + (target - from) * ease);
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI
+   ═══════════════════════════════════════════ */
+function fireConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  const colors = ['#1F5FAD','#16A34A','#D97706','#DC2626','#7C3AED','#3B7DD8','#F59E0B','#EC4899'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    piece.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.remove(), 3500);
+}
+
+/* ═══════════════════════════════════════════
+   SKELETON LOADING
+   ═══════════════════════════════════════════ */
+function showSkeletons() {
+  Object.keys(TABS).forEach(tab => {
+    const tbody = document.getElementById('tbody-' + tab);
+    if (!tbody) return;
+    const cols = TABS[tab].columns.length + 1;
+    tbody.innerHTML = Array.from({length: 4}, () =>
+      `<tr class="skeleton-row">${'<td></td>'.repeat(cols)}</tr>`
+    ).join('');
+  });
+}
+
+/* ═══════════════════════════════════════════
+   ROW HIGHLIGHT PULSE
+   ═══════════════════════════════════════════ */
+function pulseRow(tab, idx) {
+  setTimeout(() => {
+    const tbody = document.getElementById('tbody-' + tab);
+    if (!tbody) return;
+    const row = tbody.querySelector(`tr[data-idx="${idx}"]`);
+    if (row) {
+      row.classList.add('row-pulse');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => row.classList.remove('row-pulse'), 1600);
+    }
+  }, 100);
+}
+
+/* ═══════════════════════════════════════════
+   COMMAND PALETTE
+   ═══════════════════════════════════════════ */
+let cmdSelectedIdx = 0;
+let cmdResults = [];
+
+function openCmd() {
+  document.getElementById('cmdOverlay').classList.add('open');
+  const input = document.getElementById('cmdInput');
+  input.value = '';
+  document.getElementById('cmdResults').innerHTML = '<div class="cmd-empty">Start typing to search…</div>';
+  setTimeout(() => input.focus(), 50);
+  cmdSelectedIdx = 0;
+  cmdResults = [];
+}
+function closeCmd() {
+  document.getElementById('cmdOverlay').classList.remove('open');
+}
+
+function cmdSearch(query) {
+  const q = query.toLowerCase().trim();
+  const container = document.getElementById('cmdResults');
+  if (!q) {
+    container.innerHTML = '<div class="cmd-empty">Start typing to search…</div>';
+    cmdResults = [];
+    return;
+  }
+  cmdResults = [];
+  Object.keys(TABS).forEach(tab => {
+    DATA[tab].forEach((row, idx) => {
+      const text = Object.values(row).join(' ').toLowerCase();
+      if (text.includes(q)) {
+        cmdResults.push({
+          tab, idx, row,
+          name: (row.firstName || '') + ' ' + (row.lastName || ''),
+          detail: [row.title, row.office, row.state, row.email, row.county].filter(Boolean).join(' · '),
+          tabLabel: TAB_LABELS[tab] || tab,
+        });
+      }
+    });
+  });
+  cmdSelectedIdx = 0;
+  renderCmdResults();
+}
+
+function renderCmdResults() {
+  const container = document.getElementById('cmdResults');
+  if (!cmdResults.length) {
+    container.innerHTML = '<div class="cmd-empty">No results found</div>';
+    return;
+  }
+  container.innerHTML = cmdResults.slice(0, 20).map((r, i) =>
+    `<div class="cmd-result${i === cmdSelectedIdx ? ' selected' : ''}" onclick="cmdGo(${i})">
+      <div class="cmd-result-left">
+        <div class="cmd-result-name">${escHtml(r.name)}</div>
+        <div class="cmd-result-detail">${escHtml(r.detail)}</div>
+      </div>
+      <div class="cmd-result-tab">${escHtml(r.tabLabel)}</div>
+    </div>`
+  ).join('');
+}
+
+function cmdGo(i) {
+  const r = cmdResults[i];
+  if (!r) return;
+  closeCmd();
+  switchToTab(r.tab);
+  setTimeout(() => {
+    editRecord(r.tab, r.idx);
+  }, 200);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('cmdOverlay').classList.contains('open')) return;
+  if (e.key === 'Escape') { closeCmd(); e.preventDefault(); return; }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    cmdSelectedIdx = Math.min(cmdSelectedIdx + 1, cmdResults.length - 1);
+    renderCmdResults();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    cmdSelectedIdx = Math.max(cmdSelectedIdx - 1, 0);
+    renderCmdResults();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    cmdGo(cmdSelectedIdx);
+  }
+});
+
+/* ═══════════════════════════════════════════
+   GREETING BANNER
+   ═══════════════════════════════════════════ */
+function renderGreeting() {
+  const hour = new Date().getHours();
+  let greet = 'Good evening';
+  if (hour < 12) greet = 'Good morning';
+  else if (hour < 17) greet = 'Good afternoon';
+
+  const total = Object.keys(TABS).reduce((s, t) => s + DATA[t].length, 0);
+  let pendingCount = 0;
+  DATA.requested.forEach(r => { if ((r.background || '').toLowerCase() === 'pending') pendingCount++; });
+
+  const dateStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  document.getElementById('greetingText').textContent = greet + ' ☀';
+  const sub = `${dateStr} · ${total} total records` + (pendingCount ? ` · ${pendingCount} pending background${pendingCount > 1 ? 's' : ''}` : '');
+  document.getElementById('greetingSub').textContent = sub;
+}
+
+/* ═══════════════════════════════════════════
+   FAVICON & TAB TITLE
+   ═══════════════════════════════════════════ */
+function updateTabTitle() {
+  let alertCount = 0;
+  const now = new Date();
+  DATA.requested.forEach(r => {
+    if ((r.background || '').toLowerCase() !== 'pending') return;
+    const d = r.requestedDate ? new Date(r.requestedDate) : null;
+    if (d && (now - d) / (1000*60*60*24) >= 30) alertCount++;
+  });
+  document.title = alertCount ? `(${alertCount}) PURE Personnel Overview` : 'PURE Personnel Overview';
+
+  // Dynamic favicon with alert count
+  const canvas = document.createElement('canvas');
+  canvas.width = 32; canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1B2A4A';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 32, 32, 6);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 16px DM Sans, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('P', 16, 17);
+  if (alertCount) {
+    ctx.fillStyle = '#DC2626';
+    ctx.beginPath();
+    ctx.arc(26, 6, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(alertCount > 9 ? '9+' : alertCount, 26, 7);
+  }
+  let link = document.querySelector("link[rel*='icon']") || document.createElement('link');
+  link.rel = 'icon';
+  link.href = canvas.toDataURL();
+  document.head.appendChild(link);
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD PDF EXPORT
+   ═══════════════════════════════════════════ */
+function exportDashboardPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+  const w = doc.internal.pageSize.width;
+
+  // Header bar
+  doc.setFillColor(27, 42, 74);
+  doc.rect(0, 0, w, 52, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(255, 255, 255);
+  doc.text('PURE Personnel Overview', 40, 34);
+  doc.setFontSize(9);
+  doc.setTextColor(200, 200, 200);
+  doc.text(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), w - 40, 34, { align: 'right' });
+
+  let y = 72;
+
+  // Stat cards
+  const onsite = DATA.onsite.length, offsite = DATA.offsite.length, ineligible = DATA.ineligible.length;
+  const total = Object.keys(TABS).reduce((s, t) => s + DATA[t].length, 0);
+  let pending = 0, cleared = 0, failed = 0, limited = 0;
+  ['onsite','offsite','requested','choice','teamone'].forEach(tab => {
+    DATA[tab].forEach(r => {
+      const bg = (r.background||'').toLowerCase();
+      if (bg==='pending') pending++;
+      else if (bg==='cleared'||bg==='passed') cleared++;
+      else if (bg==='limited') limited++;
+      else if (bg==='failed') failed++;
+    });
+  });
+
+  const cards = [
+    { label: 'Total Personnel', val: total, color: [31,95,173] },
+    { label: 'Pending Backgrounds', val: pending, color: [217,119,6] },
+    { label: 'Cleared & Active', val: onsite + offsite, color: [22,163,74] },
+    { label: 'Ineligible', val: ineligible, color: [220,38,38] },
+  ];
+  const cardW = (w - 80 - 30) / 4;
+  cards.forEach((c, i) => {
+    const x = 40 + i * (cardW + 10);
+    doc.setFillColor(248, 250, 252);
+    doc.roundedRect(x, y, cardW, 52, 4, 4, 'F');
+    doc.setFillColor(...c.color);
+    doc.rect(x, y, 3, 52, 'F');
+    doc.setFontSize(8);
+    doc.setTextColor(100);
+    doc.setFont('helvetica', 'normal');
+    doc.text(c.label.toUpperCase(), x + 12, y + 16);
+    doc.setFontSize(22);
+    doc.setTextColor(27, 42, 74);
+    doc.setFont('helvetica', 'bold');
+    doc.text(c.val.toString(), x + 12, y + 40);
+  });
+  y += 72;
+
+  // Category breakdown table
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.setFont('helvetica', 'bold');
+  doc.text('PERSONNEL BY CATEGORY', 40, y);
+  y += 14;
+  const cats = [
+    ['Onsite Personnel', onsite], ['Off Site Personnel', offsite],
+    ['Requested Staff', DATA.requested.length], ['Choice Inspectors', DATA.choice.length],
+    ['Team ONE Inspectors', DATA.teamone.length], ['Ineligible Staff', ineligible],
+  ];
+  doc.autoTable({
+    startY: y, margin: { left: 40, right: 40 },
+    head: [['Category', 'Count']],
+    body: cats,
+    styles: { fontSize: 9, cellPadding: 6, textColor: [27,42,74] },
+    headStyles: { fillColor: [27,42,74], textColor: [255,255,255] },
+    alternateRowStyles: { fillColor: [248,250,252] },
+  });
+  y = doc.lastAutoTable.finalY + 20;
+
+  // Background status table
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text('BACKGROUND STATUS', 40, y);
+  y += 14;
+  doc.autoTable({
+    startY: y, margin: { left: 40, right: 40 },
+    head: [['Status', 'Count']],
+    body: [['Cleared/Passed', cleared], ['Limited', limited], ['Pending', pending], ['Failed', failed]],
+    styles: { fontSize: 9, cellPadding: 6, textColor: [27,42,74] },
+    headStyles: { fillColor: [27,42,74], textColor: [255,255,255] },
+    alternateRowStyles: { fillColor: [248,250,252] },
+  });
+
+  // Footer
+  doc.setFontSize(7);
+  doc.setTextColor(150);
+  doc.text('PURE Personnel Overview — Generated ' + new Date().toLocaleString(), 40, doc.internal.pageSize.height - 20);
+
+  doc.save(`PURE_Dashboard_${new Date().toISOString().slice(0,10)}.pdf`);
+  toast('Dashboard PDF exported', 'success');
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+renderAll();
+renderGreeting();
+updateTabTitle();
+initReportSources();
+if (API_URL) {
+  showSkeletons();
+  loadFromSheet();
+}
+</script>
+
+<!-- COMMAND PALETTE -->
+<div class="cmd-overlay" id="cmdOverlay">
+  <div class="cmd-box">
+    <div class="cmd-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="cmd-input" id="cmdInput" placeholder="Search all personnel, zones, inspectors..." oninput="cmdSearch(this.value)">
+    </div>
+    <div class="cmd-hint">↑↓ navigate · Enter to edit · Esc to close</div>
+    <div class="cmd-results" id="cmdResults"><div class="cmd-empty">Start typing to search…</div></div>
+  </div>
+</div>
+
+</body>
+</html>
